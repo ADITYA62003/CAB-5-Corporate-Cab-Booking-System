@@ -81,3 +81,26 @@ export async function PUT(request: NextRequest) {
     );
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const paymentId = searchParams.get('id');
+
+    if (!paymentId) {
+      return NextResponse.json(
+        { error: 'Payment ID is required' },
+        { status: 400 }
+      );
+    }
+
+    await dbOperations.deletePayment(paymentId);
+    return NextResponse.json({ message: 'Payment deleted successfully' });
+  } catch (error) {
+    console.error('[v0] API Error:', error);
+    return NextResponse.json(
+      { error: 'Failed to delete payment' },
+      { status: 500 }
+    );
+  }
+}

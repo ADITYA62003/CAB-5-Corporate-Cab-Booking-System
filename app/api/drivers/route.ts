@@ -120,3 +120,26 @@ export async function PUT(request: NextRequest) {
     );
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const driverId = searchParams.get('id');
+
+    if (!driverId) {
+      return NextResponse.json(
+        { error: 'Driver ID is required' },
+        { status: 400 }
+      );
+    }
+
+    await dbOperations.deleteDriver(driverId);
+    return NextResponse.json({ message: 'Driver deleted successfully' });
+  } catch (error) {
+    console.error('[v0] API Error:', error);
+    return NextResponse.json(
+      { error: 'Failed to delete driver' },
+      { status: 500 }
+    );
+  }
+}

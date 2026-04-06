@@ -121,3 +121,26 @@ export async function PUT(request: NextRequest) {
     );
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const packageId = searchParams.get('id');
+
+    if (!packageId) {
+      return NextResponse.json(
+        { error: 'Package ID is required' },
+        { status: 400 }
+      );
+    }
+
+    await dbOperations.deletePackage(packageId);
+    return NextResponse.json({ message: 'Package deleted successfully' });
+  } catch (error) {
+    console.error('[v0] API Error:', error);
+    return NextResponse.json(
+      { error: 'Failed to delete package' },
+      { status: 500 }
+    );
+  }
+}

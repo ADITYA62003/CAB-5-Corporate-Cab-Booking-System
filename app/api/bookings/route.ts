@@ -114,3 +114,26 @@ export async function PUT(request: NextRequest) {
     );
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const bookingId = searchParams.get('id');
+
+    if (!bookingId) {
+      return NextResponse.json(
+        { error: 'Booking ID is required' },
+        { status: 400 }
+      );
+    }
+
+    await dbOperations.deleteBooking(bookingId);
+    return NextResponse.json({ message: 'Booking deleted successfully' });
+  } catch (error) {
+    console.error('[v0] API Error:', error);
+    return NextResponse.json(
+      { error: 'Failed to delete booking' },
+      { status: 500 }
+    );
+  }
+}
