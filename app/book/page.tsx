@@ -15,12 +15,12 @@ import Image from "next/image"
 import Link from "next/link"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { useBooking } from "@/contexts/BookingContext"
 
 export default function BookingPage() {
   const router = useRouter()
+  const { pickup: pickupLocation, setPickup: setPickupLocation, dropoff: dropoffLocation, setDropoff: setDropoffLocation } = useBooking()
   const [serviceType, setServiceType] = useState<"ride" | "delivery">("ride")
-  const [pickupLocation, setPickupLocation] = useState("")
-  const [dropoffLocation, setDropoffLocation] = useState("")
   const [rideDate, setRideDate] = useState("")
   const [rideTime, setRideTime] = useState("")
   const [vehicleType, setVehicleType] = useState("")

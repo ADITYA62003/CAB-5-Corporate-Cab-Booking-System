@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
 import "./globals.css"
 import { ChatSupport } from "@/components/chat-support"
+import { BookingProvider } from "@/contexts/BookingContext"
 
 export const metadata: Metadata = {
   title: "CAB 5 - Premium Taxi Service",
@@ -29,8 +30,10 @@ html {
         `}</style>
       </head>
       <body>
-        {children}
-        <ChatSupport />
+        <BookingProvider>
+          {children}
+          <ChatSupport />
+        </BookingProvider>
       </body>
     </html>
   )

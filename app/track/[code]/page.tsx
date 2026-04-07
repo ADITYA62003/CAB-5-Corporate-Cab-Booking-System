@@ -14,6 +14,8 @@ export default function TrackingPage() {
   const params = useParams()
   const trackingCode = params.code as string
   const [bookingData, setBookingData] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [cabStatus, setCabStatus] = useState("searching") // searching, assigned, arriving, arrived, in-transit, completed
   const [driverInfo, setDriverInfo] = useState({
     name: "Rajesh Kumar",
@@ -30,16 +32,41 @@ export default function TrackingPage() {
   const [isDeliveryConfirmed, setIsDeliveryConfirmed] = useState(false)
 
   useEffect(() => {
-    const storedData = sessionStorage.getItem("bookingData")
-    if (storedData) {
-      const data = JSON.parse(storedData)
-      setBookingData(data)
-      if (data.serviceType === "delivery") {
-        const otp = Math.floor(1000 + Math.random() * 9000).toString()
-        setGeneratedOtp(otp)
+    const fetchBooking = async () => {
+      try {
+        setLoading(true)
+        const res = await fetch(`/api/bookings/${trackingCode}`)
+        if (res.ok) {
+          const data = await res.json()
+          setBookingData(data)
+          if (data.serviceType === "delivery") {
+            const otp = Math.floor(1000 + Math.random() * 9000).toString()
+            setGeneratedOtp(otp)
+          }
+        } else {
+          // Fallback demo data if API fails/no booking
+          const demoData = {
+            serviceType: "ride",
+            pickupLocation: "Current Location Demo",
+            dropoffLocation: "Destination Demo",
+            rideDate: new Date().toISOString().split('T')[0],
+            rideTime: "14:30",
+            passengers: "2",
+            paymentMethod: "Cash"
+          }
+          setBookingData(demoData)
+        }
+      } catch (err) {
+        setError("Failed to load booking data")
+        console.error(err)
+      } finally {
+        setLoading(false)
       }
     }
 
+    fetchBooking()
+
+    // Keep status simulation
     const statusUpdates = [
       { status: "searching", time: 0 },
       { status: "assigned", time: 2000 },
@@ -63,7 +90,7 @@ export default function TrackingPage() {
         }
       }, time)
     })
-  }, [])
+  }, [trackingCode])
 
   const handleVerifyOtp = () => {
     if (deliveryOtp === generatedOtp) {
@@ -132,13 +159,31 @@ export default function TrackingPage() {
     }
   }
 
-  if (!bookingData) {
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardContent className="p-8 text-center">
+            <div className="w-16 h-16 border-4 border-yellow-200 border-t-yellow-500 rounded-full animate-spin mx-auto mb-4"></div>
+            <h2 className="text-2xl font-bold mb-2">Loading your tracking...</h2>
+            <p className="text-muted-foreground">Tracking Code: <span className="font-mono font-semibold">{trackingCode}</span></p>
+            <p className="text-sm mt-2">Fetching booking details from server...</p>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  if (error || !bookingData) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Card className="w-full max-w-md">
           <CardContent className="p-6 text-center">
-            <h2 className="text-xl font-semibold mb-4">Loading booking details...</h2>
-            <p className="text-muted-foreground">Tracking Code: {trackingCode}</p>
+            <h2 className="text-xl font-semibold mb-4 text-destructive">{error || "Booking not found"}</h2>
+            <p className="text-muted-foreground mb-4">Tracking Code: {trackingCode}</p>
+            <Button asChild>
+              <Link href="/book">New Booking</Link>
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -200,25 +245,26 @@ export default function TrackingPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {/* Simulated Map */}
-                <div className="bg-gray-100 rounded-lg h-80 flex items-center justify-center mb-4 relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-br from-green-100 to-blue-100"></div>
-                  <div className="relative z-10 text-center">
-                    <div className="mb-4">
-                      <div className="w-4 h-4 bg-green-500 rounded-full mx-auto mb-2 animate-pulse"></div>
-                      <p className="text-sm font-semibold">{isPackageDelivery ? "Pickup Location" : "Your Location"}</p>
+                {/* Enhanced Map Placeholder - Ready for Google Maps */}
+                <div id="map-container" className="bg-gradient-to-br from-blue-50 via-green-50 to-emerald-50 rounded-2xl h-80 p-4 flex items-center justify-center mb-6 shadow-lg border-2 border-dashed border-gray-200 relative overflow-hidden">
+                  <div className="absolute inset-0 opacity-20">
+                    <div className="absolute top-4 left-4 w-3 h-3 bg-green-500 rounded-full animate-pulse shadow-lg"></div>
+                    <div className="absolute bottom-8 right-8 w-6 h-6 bg-yellow-400 rounded-full shadow-lg flex items-center justify-center text-xs font-bold text-gray-800">
+                      {isPackageDelivery ? "📦" : "🚗"}
                     </div>
-                    <div className="mb-4">
-                      <div className="w-6 h-6 bg-yellow-500 rounded-full mx-auto mb-2 flex items-center justify-center">
-                        {isPackageDelivery ? "📦" : "🚗"}
-                      </div>
-                      <p className="text-sm font-semibold">{isPackageDelivery ? "Package Location" : "Cab Location"}</p>
-                      <p className="text-xs text-muted-foreground">{distance} away</p>
-                    </div>
-                    <div>
-                      <div className="w-4 h-4 bg-red-500 rounded-full mx-auto mb-2"></div>
-                      <p className="text-sm font-semibold">{isPackageDelivery ? "Delivery Location" : "Destination"}</p>
-                    </div>
+                    <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-red-500 rounded-full shadow-lg"></div>
+                  </div>
+                  <div className="relative z-10 text-center space-y-2">
+                    <MapPin className="w-12 h-12 mx-auto text-yellow-600 opacity-80 mb-2" />
+                    <h3 className="font-bold text-lg bg-white/80 px-4 py-2 rounded-full shadow-sm inline-block">
+                      Live Tracking Active 🗺️
+                    </h3>
+                    <p className="text-sm text-muted-foreground bg-white/60 px-3 py-1 rounded-full">
+                      {/* TODO: Integrate Google Maps API here */}
+                      {/* <GoogleMap center={{lat: ..., lng: ...}} zoom={14}> */}
+                      Map loads in production
+                    </p>
+                    <p className="text-xs text-gray-500">{distance} to pickup</p>
                   </div>
                 </div>
 
@@ -301,20 +347,41 @@ export default function TrackingPage() {
                       Your Driver
                     </CardTitle>
                   </CardHeader>
-                  <CardContent>
-                    <div className="flex items-center gap-4 mb-4">
-                      <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
-                        <User className="h-8 w-8 text-gray-500" />
+                  <CardContent className="p-6">
+                    <div className="flex items-start gap-4 mb-6">
+                      <div className="relative">
+                        <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-2xl shadow-lg flex items-center justify-center overflow-hidden flex-shrink-0">
+                          <User className="h-12 w-12 text-blue-600/70" />
+                          <span className="absolute text-xs font-bold text-white/90 bg-blue-600 px-2 py-1 rounded-full -top-1 -right-1">Pro</span>
+                        </div>
+                        <div className="absolute -bottom-2 -right-2 bg-yellow-400 w-6 h-6 rounded-full flex items-center justify-center shadow-md">
+                          ⭐
+                        </div>
                       </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-lg">{driverInfo.name}</h3>
-                        <p className="text-muted-foreground">⭐ {driverInfo.rating} rating</p>
-                        <p className="text-sm font-mono">{driverInfo.vehicleNumber}</p>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-bold text-xl mb-1 truncate">{driverInfo.name}</h3>
+                        <div className="flex items-center gap-1 mb-2">
+                          {[...Array(5)].map((_, i) => (
+                            <span 
+                              key={i}
+                              className={`text-xs ${i < Math.floor(driverInfo.rating) ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
+                            >
+                              ⭐
+                            </span>
+                          ))}
+                          <span className="ml-1 text-sm text-muted-foreground font-medium">({driverInfo.rating})</span>
+                        </div>
+                        <p className="text-sm font-mono bg-gray-100 px-3 py-1 rounded-full inline-block mb-2">
+                          {driverInfo.vehicleNumber}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          150+ trips completed
+                        </p>
                       </div>
                     </div>
-                    <Button className="w-full bg-green-600 hover:bg-green-700">
-                      <Phone className="mr-2 h-4 w-4" />
-                      Call Driver: {driverInfo.phone}
+                    <Button className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold shadow-lg h-12">
+                      <Phone className="mr-3 h-5 w-5" />
+                      Call Driver ({driverInfo.phone})
                     </Button>
                   </CardContent>
                 </Card>

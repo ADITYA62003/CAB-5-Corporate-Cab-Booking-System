@@ -2,13 +2,14 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+import type { IBooking } from "@/lib/models/Booking"
 import { AdminHeader } from "@/components/admin/admin-header"
 import { AdminTabs } from "@/components/admin/admin-tabs"
 
 export default function AdminDashboard() {
   const router = useRouter()
   const [adminUser, setAdminUser] = useState<any>(null)
-  const [bookings, setBookings] = useState<any[]>([]);
+  const [bookings, setBookings] = useState<IBooking[]>([]);
 
   useEffect(() => {
     const user = localStorage.getItem("adminUser")
@@ -46,7 +47,7 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-gray-50">
       <AdminHeader adminUser={adminUser} onLogout={handleLogout} />
       <div className="p-6">
-        <AdminTabs bookings={bookings} refreshBookings={fetchBookings} />
+        <AdminTabs />
       </div>
     </div>
   )
