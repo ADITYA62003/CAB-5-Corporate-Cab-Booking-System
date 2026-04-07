@@ -17,20 +17,27 @@ export default function AdminLoginPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    // Store admin session
-    localStorage.setItem(
-      "adminUser",
-      JSON.stringify({
-        email,
-        role: "admin",
-        loginTime: new Date().toISOString(),
-      }),
-    )
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
 
-    router.push("/admin/dashboard")
+      if (res.ok) {
+        const data = await res.json();
+        localStorage.setItem("adminUser", JSON.stringify(data.user));
+        router.push("/admin/dashboard")
+      } else {
+        alert('Login failed');
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      alert('Login failed');
+    }
   }
 
   return (
@@ -101,7 +108,13 @@ export default function AdminLoginPage() {
               </Button>
             </form>
 
-            <div className="mt-6 text-center">
+            <div className="mt-6 text-center space-y-2">
+              <p className="text-sm text-gray-400">
+                Don&apos;t have an account?{' '}
+                <Link href="/admin/signup" className="text-yellow-500 hover:text-yellow-400 font-medium">
+                  Sign up
+                </Link>
+              </p>
               <Link href="/" className="text-sm text-gray-400 hover:text-yellow-500">
                 ← Back to Home
               </Link>

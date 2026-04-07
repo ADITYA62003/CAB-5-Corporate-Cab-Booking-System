@@ -8,6 +8,7 @@ import { AdminTabs } from "@/components/admin/admin-tabs"
 export default function AdminDashboard() {
   const router = useRouter()
   const [adminUser, setAdminUser] = useState<any>(null)
+  const [bookings, setBookings] = useState<any[]>([]);
 
   useEffect(() => {
     const user = localStorage.getItem("adminUser")
@@ -17,6 +18,22 @@ export default function AdminDashboard() {
       setAdminUser(JSON.parse(user))
     }
   }, [router])
+
+  useEffect(() => {
+    fetchBookings();
+  }, []);
+
+  const fetchBookings = async () => {
+    try {
+      const res = await fetch('/api/bookings');
+      if (res.ok) {
+        const data = await res.json();
+        setBookings(data);
+      }
+    } catch (error) {
+      console.error('Bookings fetch error:', error);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("adminUser")
@@ -29,7 +46,7 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-gray-50">
       <AdminHeader adminUser={adminUser} onLogout={handleLogout} />
       <div className="p-6">
-        <AdminTabs />
+        <AdminTabs bookings={bookings} refreshBookings={fetchBookings} />
       </div>
     </div>
   )

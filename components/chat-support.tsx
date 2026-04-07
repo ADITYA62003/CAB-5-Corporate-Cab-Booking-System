@@ -4,7 +4,7 @@ import type React from "react"
 import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { MessageCircle, X, Send } from "lucide-react"
+import { MessageCircle, Send } from "lucide-react"
 
 interface Message {
   id: string
@@ -211,7 +211,7 @@ export function ChatSupport() {
               size="icon"
               className="h-8 w-8 text-black hover:bg-yellow-600"
             >
-              <X className="h-5 w-5" />
+
             </Button>
           </div>
 
