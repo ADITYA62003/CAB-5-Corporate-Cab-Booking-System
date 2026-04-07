@@ -81,11 +81,8 @@ export default function BookingPage() {
     },
   ]
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-
-    // Generate random 4-digit code
-    const trackingCode = Math.floor(1000 + Math.random() * 9000).toString()
 
     const bookingData = {
       serviceType,
@@ -98,7 +95,6 @@ export default function BookingPage() {
       phoneNumber,
       paymentMethod,
       specialRequests,
-      trackingCode,
       // Package delivery specific fields
       ...(serviceType === "delivery" && {
         packageSize,
@@ -110,12 +106,23 @@ export default function BookingPage() {
       }),
     }
 
-    console.log("[v0] Booking submitted:", bookingData)
+    try {
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bookingData),
+      });
 
-    sessionStorage.setItem("bookingData", JSON.stringify(bookingData))
-
-    // Redirect to tracking page
-    router.push(`/track/${trackingCode}`)
+      if (res.ok) {
+        const { trackingCode } = await res.json();
+        router.push(`/track/${trackingCode}`);
+      } else {
+        alert('Booking failed. Please try again.');
+      }
+    } catch (error) {
+      console.error('Booking error:', error);
+      alert('Booking failed. Please try again.');
+    }
   }
 
   return (
